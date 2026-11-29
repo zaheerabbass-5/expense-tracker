@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('theme-dark');
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="stylesheet" href="../static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <!-- Aurora background layer -->
+  <div class="aurora" aria-hidden="true">
+    <span class="aurora-blob blob-1"></span>
+    <span class="aurora-blob blob-2"></span>
+    <span class="aurora-blob blob-3"></span>
+    <span class="aurora-blob blob-4"></span>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo">💰</span>
+        <h1>Expense Tracker</h1>
+        <button class="theme-toggle" id="theme-toggle" title="Toggle theme">🌙</button>
+      </div>
+      <nav class="nav">
+        <a href="#dashboard" class="nav-link active" data-view="dashboard">
+          <span class="nav-icon">📊</span><span data-i18n="dashboard">Dashboard</span>
+        </a>
+        <a href="#expenses" class="nav-link" data-view="expenses">
+          <span class="nav-icon">📋</span><span data-i18n="expenses">Expenses</span>
+          <span class="nav-badge" id="badge-expenses" hidden></span>
+        </a>
+        <a href="#categories" class="nav-link" data-view="categories">
+          <span class="nav-icon">🏷️</span><span data-i18n="categories">Categories</span>
+        </a>
+        <a href="#reports" class="nav-link" data-view="reports">
+          <span class="nav-icon">📈</span><span data-i18n="reports">Reports</span>
+        </a>
+        <a href="#budget" class="nav-link" data-view="budget">
+          <span class="nav-icon">🎯</span><span data-i18n="budget">Budget</span>
+        </a>
+        <a href="#recurring" class="nav-link" data-view="recurring">
+          <span class="nav-icon">🔄</span><span data-i18n="recurring">Recurring</span>
+        </a>
+        <a href="#charts" class="nav-link" data-view="charts">
+          <span class="nav-icon">📊</span><span data-i18n="advanced_charts">Advanced Charts</span>
+        </a>
+        <a href="#wallets" class="nav-link" data-view="wallets">
+          <span class="nav-icon">💼</span><span data-i18n="wallets_currency">Wallets & Currency</span>
+        </a>
+        <a href="#tags" class="nav-link" data-view="tags">
+          <span class="nav-icon">🏷️</span><span data-i18n="tags">Tags</span>
+        </a>
+        <a href="#analytics" class="nav-link" data-view="analytics">
+          <span class="nav-icon">📉</span><span data-i18n="analytics">Analytics</span>
+        </a>
+      </nav>
+
+      <!-- Streak card in sidebar footer -->
+      <div class="sidebar-footer">
+        <div class="streak-card" id="streak-card" title="Daily logging streak">
+          <span class="streak-flame">🔥</span>
+          <div>
+            <div class="streak-count" id="streak-count">0</div>
+            <div class="streak-label">day streak</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><a href="/api/export.csv" class="btn btn-ghost btn-sm">⬇️ CSV</a><a href="/api/export.json" class="btn btn-ghost btn-sm">🧩 JSON</a></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+        <div class="topbar-title">
+          <h2 id="page-title">Dashboard</h2>
+          <p class="greeting" id="greeting"></p>
+        </div>
+        <span id="today-date" class="muted"></span>
+        <label class="sr-only" for="language-select" data-i18n="language">Language</label>
+        <select id="language-select" class="language-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="fa">فارسی</option>
+        </select>
+        <div class="notification-wrap">
+          <button class="icon-btn notification-toggle" id="notification-toggle" aria-label="Notifications" aria-expanded="false">
+            🔔 <span id="notification-count" class="notification-count" hidden>0</span>
+          </button>
+          <div id="notification-panel" class="notification-panel" hidden></div>
+        </div>
+        <button class="icon-btn" id="shortcut-btn" title="Keyboard shortcuts (?)">⌨️</button>
+      </header>
+
+      <section id="view-dashboard" class="view active"></section>
+      <section id="view-expenses" class="view"></section>
+      <section id="view-categories" class="view"></section>
+      <section id="view-reports" class="view"></section>
+      <section id="view-budget" class="view"></section>
+      <section id="view-recurring" class="view"></section>
+      <section id="view-charts" class="view"></section>
+      <section id="view-wallets" class="view"></section>
+      <section id="view-tags" class="view"></section>
+      <section id="view-analytics" class="view"></section>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-container"></div>
+
+  <!-- Floating Action Button with extended menu -->
+  <div class="fab-cluster">
+    <button class="fab-mini" id="fab-quick" title="Quick add">⚡</button>
+    <button class="fab" id="fab-add" title="Add expense (N)">
+      <span class="fab-icon">+</span>
+    </button>
+  </div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/features.js') }}"></script>
+</body>
+
+</html>
