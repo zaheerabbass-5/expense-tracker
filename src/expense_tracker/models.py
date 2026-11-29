@@ -231,9 +231,33 @@ class ExpenseRepository:
         expense: Expense,
         tag_ids: list[int] | None = None,
     ) -> int:
+        """Create an expense after validating its description and date."""
+
+        # Validate and clean the description
+        description = (expense.description or "").strip()
+
+        if not description:
+            raise ValueError("description is required")
+
+        # Validate the expense date
+        try:
+            parsed_date = date_cls.fromisoformat(expense.date)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                "date must be a valid ISO date (YYYY-MM-DD)"
+            ) from exc
+
+        # Ensure the date uses the exact YYYY-MM-DD format
+        if parsed_date.isoformat() != expense.date:
+            raise ValueError(
+                "date must be a valid ISO date (YYYY-MM-DD)"
+            )
+
+        # Store the cleaned description and validated date
+        expense.description = description
+        expense.date = parsed_date.isoformat()
 
         with get_connection() as conn:
-
             cur = conn.execute(
                 """
                 INSERT INTO expenses
@@ -251,8 +275,10 @@ class ExpenseRepository:
             )
 
             expense_id = int(cur.lastrowid)
+
             if tag_ids is not None:
                 TagRepository.replace_for_expense(conn, expense_id, tag_ids)
+
             return expense_id
 
     # ------------------------------------------------------------------------
